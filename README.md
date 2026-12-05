@@ -67,7 +67,7 @@ docker run -d \
 
 | Коммит | Дата | Описание |
 |---|---|---|
-| `19b4dcb` | 2026-12-05 | **fix(docker): починен рендер 3D-превью + многопоточный Manifold** — исправлены битые URL GitHub API и raw-файла udev (`https://https://...` ломал сборку); добавлены недостающие библиотеки для AppImage (GLVND/mesa/xcb/ICU); обёртка OpenSCAD сама поднимает Xvfb для headless-рендера; бэкенд по умолчанию — Manifold (все ядра CPU); на arm64 — запасной apt-пакет `openscad` (CGAL) |
+| `9353f42` | 2026-12-05 | **fix(docker): починен рендер 3D-превью + многопоточный Manifold** — исправлены битые URL GitHub API и raw-файла udev (`https://https://...` ломал сборку); добавлены недостающие библиотеки для AppImage (GLVND/mesa/xcb/ICU); обёртка OpenSCAD сама поднимает Xvfb для headless-рендера; бэкенд по умолчанию — Manifold (все ядра CPU); на arm64 — запасной apt-пакет `openscad` (CGAL) |
 | `892a262` | 2026-12-05 | **fix(docker): AppImage вместо apt OpenSCAD + починен URL udev** — удалён устаревший apt-пакет `openscad`, свежий OpenSCAD с Manifold ставится через GitHub API; добавлены библиотеки для AppImage и рендера; исправлен битый URL правил PlatformIO udev |
 | `2aee195` | 2026-12-04 | **fix(docker): OpenSCAD + виртуальный рендер для 3D-превью** — добавлены `openscad`, `xvfb`, OpenGL-библиотеки; включён `--no-install-recommends`; поправлен URL правил udev |
 | `fe6e707` | 2026-03-08 | **add htop ncdu jq** — добавлены системные утилиты для мониторинга и работы с JSON |
