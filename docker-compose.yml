@@ -1,0 +1,41 @@
+# Локальная сборка и запуск code-server-python прямо на сервере TrueNAS (25.04+),
+# без GHCR и без GitHub Actions. Используется тип приложения «Docker Compose».
+#
+# ЗАПУСК НА ХОСТЕ TrueNAS (Shell/SSH):
+#   docker compose up -d --build
+#   # или, если compose-плагин зовётся docker-compose:
+#   docker-compose up -d --build
+#
+# ВАЖНО: пути ниже подобраны под текущий сервер (см. `zfs get mountpoint OldArchivePool/SMB_Share`).
+# Если пути отличаются - поправьте перед запуском.
+
+services:
+  code-server:
+    build:
+      # Каталог с этим Dockerfile на сервере (репозиторий лежит внутри SMB-шары)
+      context: /mnt/OldArchivePool/SMB_Share/Code Server Projects/Projects/code-server-python
+      dockerfile: Dockerfile
+    image: code-server-python:local
+    container_name: code-server-python
+    restart: unless-stopped
+    ports:
+      - "8443:8443"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Europe/Volgograd
+      # Пароль берётся из /config/.config/code-server/config.yaml (том сохраняется),
+      # поэтому PASSWORD можно не задавать. Если хотите явно:
+      # - PASSWORD=ваш_пароль
+      # - SUDO_PASSWORD=ваш_sudo_пароль
+    volumes:
+      # Конфиг/расширения/пароль - ТОТ ЖЕ том, что у текущего custom-приложения
+      - /mnt/OldArchivePool/ix-apps/app_mounts/code-server/config:/config
+      # Рабочее пространство (SMB-шара, где лежит репозиторий)
+      - /mnt/OldArchivePool/SMB_Share/Code Server Projects:/home/coder/project
+      # Локальные данные пользователя abc
+      - /mnt/OldArchivePool/ix-apps/app_mounts/code-server/local:/home/coder/.local
+    devices:
+      - /dev/ttyACM0:/dev/ttyACM0
+    device_cgroup_rules:
+      - "c 166:* rmrw"
