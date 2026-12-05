@@ -1,3 +1,4 @@
+# NOTE: re-enable trigger after GitHub auto-disable (disabled_inactivity) - touch workflow file and push
 name: Build and Push Docker Image to GHCR
 
 on:
