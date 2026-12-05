@@ -23,11 +23,17 @@ ESP-плат, общение с железом через COM-порты, рен
 - Пользователь `abc` добавлен в группы `dialout` и `plugdev` — доступ к `/dev/ttyACM0` и прочим USB-устройствам
 - Правила udev от PlatformIO в `/etc/udev/rules.d/99-platformio-udev.rules` — платы подхватываются автоматически
 
-### 🧊 OpenSCAD с Manifold-бэкендом
+### 🧊 OpenSCAD с Manifold-бэкендом (многопоточный рендер)
 - Вместо устаревшего apt-пакета ставится свежий OpenSCAD **AppImage** прямо с GitHub Releases (через GitHub API)
-- Добавлены библиотеки для работы AppImage и виртуального рендера: `xvfb`, `libgl1`, `libegl1`, `libglib2.0-0`,
-  `libfontconfig1`, `libxrender1`, `libxkbcommon0`
-- Обёртка `/usr/local/bin/openscad` запускает AppImage с флагом `--backend=manifold` (новый быстрый движок рендера)
+- Движок рендера — **Manifold** (`--backend=manifold`): многопоточный, использует все ядра CPU (в отличие от старого
+  однопоточного CGAL). Бэкенд можно переопределить через переменную окружения `OPENSCAD_BACKEND` (например, `CGAL`)
+- Библиотеки для работы AppImage и виртуального рендера: `xvfb`, `libgl1`, `libegl1`, `libglvnd0`, `libglx0`,
+  `libopengl0`, `libglx-mesa0`, `libgl1-mesa-dri`, `libdrm2`, `libgbm1`, `libharfbuzz0b`, `libwayland-client0`,
+  `libx11-xcb1`, `libice6`, `libsm6`, `libglib2.0-0`, `libfontconfig1`, `libxrender1`, `libxkbcommon0`
+- Обёртка `/usr/local/bin/openscad` добавляет бандл библиотек AppImage в `LD_LIBRARY_PATH` и, если `DISPLAY` не задан,
+  автоматически запускает OpenSCAD под **Xvfb** (`xvfb-run -a`) — так PNG-превью собирается даже в headless-контейнере
+- **arm64**: AppImage существует только для x86_64, поэтому на arm64 как запасной ставится apt-пакет `openscad`
+  (2021.01, CGAL) — превью работает, но без многопоточного Manifold
 
 ### ⚙️ Утилиты
 - `htop`, `ncdu`, `jq`
@@ -61,6 +67,7 @@ docker run -d \
 
 | Коммит | Дата | Описание |
 |---|---|---|
+| `19b4dcb` | 2026-12-05 | **fix(docker): починен рендер 3D-превью + многопоточный Manifold** — исправлены битые URL GitHub API и raw-файла udev (`https://https://...` ломал сборку); добавлены недостающие библиотеки для AppImage (GLVND/mesa/xcb/ICU); обёртка OpenSCAD сама поднимает Xvfb для headless-рендера; бэкенд по умолчанию — Manifold (все ядра CPU); на arm64 — запасной apt-пакет `openscad` (CGAL) |
 | `892a262` | 2026-12-05 | **fix(docker): AppImage вместо apt OpenSCAD + починен URL udev** — удалён устаревший apt-пакет `openscad`, свежий OpenSCAD с Manifold ставится через GitHub API; добавлены библиотеки для AppImage и рендера; исправлен битый URL правил PlatformIO udev |
 | `2aee195` | 2026-12-04 | **fix(docker): OpenSCAD + виртуальный рендер для 3D-превью** — добавлены `openscad`, `xvfb`, OpenGL-библиотеки; включён `--no-install-recommends`; поправлен URL правил udev |
 | `fe6e707` | 2026-03-08 | **add htop ncdu jq** — добавлены системные утилиты для мониторинга и работы с JSON |
