@@ -36,18 +36,17 @@ RUN set -eux; \
     chmod +x openscad.AppImage && \
     ./openscad.AppImage --appimage-extract && \
     rm openscad.AppImage && \
-    cat > /usr/local/bin/openscad <<'EOF'
-#!/bin/bash
-# Обёртка OpenSCAD: по умолчанию Manifold (многопоточный рендер, все ядра CPU).
-# Если нет DISPLAY (headless) — автоматически запускаем под Xvfb, иначе PNG-превью не соберётся.
-export LD_LIBRARY_PATH=/opt/openscad/squashfs-root/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
-BACKEND="${OPENSCAD_BACKEND:-manifold}"
-if [ -z "$DISPLAY" ]; then
-    exec xvfb-run -a /opt/openscad/squashfs-root/AppRun --backend="$BACKEND" "$@"
-else
-    exec /opt/openscad/squashfs-root/AppRun --backend="$BACKEND" "$@"
-fi
-EOF
+        printf '%s\n' \
+          '#!/bin/bash' \
+          '# Обёртка OpenSCAD: по умолчанию Manifold (многопоточный рендер, все ядра CPU).' \
+          '# Если нет DISPLAY (headless) — автоматически запускаем под Xvfb, иначе PNG-превью не соберётся.' \
+          'export LD_LIBRARY_PATH=/opt/openscad/squashfs-root/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}' \
+          'BACKEND="${OPENSCAD_BACKEND:-manifold}"' \
+          'if [ -z "$DISPLAY" ]; then' \
+          '    exec xvfb-run -a /opt/openscad/squashfs-root/AppRun --backend="$BACKEND" "$@"' \
+          'else' \
+          '    exec /opt/openscad/squashfs-root/AppRun --backend="$BACKEND" "$@"' \
+          'fi' > /usr/local/bin/openscad && \
         chmod +x /usr/local/bin/openscad; \
     else \
         apt-get update && \

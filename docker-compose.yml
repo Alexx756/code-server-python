@@ -15,7 +15,6 @@ services:
       # Каталог с этим Dockerfile на сервере (репозиторий лежит внутри SMB-шары)
       context: /mnt/OldArchivePool/SMB_Share/Code Server Projects/Projects/code-server-python
       dockerfile: Dockerfile
-    image: code-server-python:local
     container_name: code-server-python
     restart: unless-stopped
     ports:
