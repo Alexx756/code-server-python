@@ -36,6 +36,7 @@ RUN set -eux; \
     chmod +x openscad.AppImage && \
     ./openscad.AppImage --appimage-extract && \
     rm openscad.AppImage && \
+        chmod -R a+rX /opt/openscad && \
         printf '%s\n' \
           '#!/bin/bash' \
           '# Обёртка OpenSCAD: по умолчанию Manifold (многопоточный рендер, все ядра CPU).' \
